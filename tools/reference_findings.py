@@ -38,7 +38,10 @@ print("winter vs monsoon AQI:", w.mean().round(0), m.mean().round(0), stats.mann
 
 # 02 Healthcare
 h("02 HEALTH")
-d = pd.read_csv(R + "02_US_Healthcare/data/healthcare_dataset.csv", parse_dates=["Date of Admission", "Discharge Date"]).drop_duplicates()
+d = pd.read_csv(R + "02_US_Healthcare/data/healthcare_dataset.csv", parse_dates=["Date of Admission", "Discharge Date"])
+d["Name"] = d.Name.str.title()
+d = d.drop_duplicates(); print("rows after exact dedup", len(d))
+d = d.drop_duplicates([c for c in d.columns if c != "Age"])  # same admission recorded twice with a different age
 d["LOS"] = (d["Discharge Date"] - d["Date of Admission"]).dt.days
 print("rows after dedup", len(d), "LOS", d.LOS.describe().round(1).to_dict())
 dd = d[d["Billing Amount"] >= 0]
@@ -83,14 +86,18 @@ f = f.merge(sc, on="Scenario ID").merge(ia, on="IT Sub Area ID").merge(ce, on="C
 print("orphans", f.isna().sum().to_dict())
 tot = f.groupby("Scenario").Value.sum()
 print("by scenario", (tot / 1e6).round(1).to_dict())
-def av(col):
+def av(col, f=f):
     p = f[f.Scenario.isin(["Actual", "Plan"])].pivot_table(index=col, columns="Scenario", values="Value", aggfunc="sum")
     p["var"] = p.Actual - p.Plan; p["var%"] = (p["var"] / p.Plan * 100).round(1)
     return (p.assign(Actual=p.Actual / 1e6, Plan=p.Plan / 1e6, var=p["var"] / 1e6).round(1).sort_values("var"))
 for col in ["IT Area", "Business Area", "Sales Region", "Cost Element Group", "Date"]:
     print(col, av(col).to_dict("index"))
+real = f[f["Cost Element Group"] != "Administrative"]  # plan has -84M here with no actuals
+print("by scenario, real lines", (real.groupby("Scenario").Value.sum() / 1e6).round(1).to_dict())
+for col in ["IT Area", "Business Area", "Sales Region", "Date"]:
+    print(col, "real lines", av(col, real).to_dict("index"))
 v = av("VP"); print("VP over", v.tail(5).to_dict("index")); print("VP under", v.head(3).to_dict("index"))
-print("n VPs over plan", (v["var"] > 0).sum(), "of", len(v))
+print("n VPs over plan", (v.Actual.fillna(0) - v.Plan.fillna(0) > 0).sum(), "of", len(v))
 le = f.groupby("Scenario").Value.sum()
 print("LE err vs actual %", ((le / le["Actual"] - 1) * 100).round(1).to_dict())
 

@@ -131,7 +131,7 @@ CREATE INDEX ON transactions (cust_id);
 
 1. **Revenue:** gross sales **₹54.5 M**, returns **−₹5.9 M (10.8% of gross)**, **net ₹48.6 M**.
 2. **Trend:** net revenue was flat at ₹14.7 M (2011), ₹15.9 M (2012) and ₹15.7 M (2013). No growth. 2014 has only Jan–Feb.
-3. **Channel:** **e-Shop is the biggest channel by far**: 9,311 transactions and ₹19.8 M, about 2× each of Flagship (₹9.7 M), MBR (₹9.7 M) and TeleShop (₹9.4 M).
+3. **Channel:** **e-Shop is the biggest channel by far**: 9,311 transactions and ₹19.8 M (41% of net revenue), about 2× each of Flagship (₹9.7 M), MBR (₹9.7 M) and TeleShop (₹9.4 M). The other three together still sell more: ₹28.8 M (59%).
 4. **Categories:** **Books lead** (₹12.8 M), then Electronics ₹10.7 M and Home & kitchen ₹8.4 M. Bags are last (₹4.1 M).
 5. **Top subcategories:** Electronics–Mobiles (₹2.25 M), Books–Fiction (₹2.23 M), Books–Children (₹2.21 M), Home–Tools and Footwear–Kids (₹2.15 M each).
 6. **Returns** are about 10–11% of sales in every category (Bags 11.7% highest, Electronics 9.2% lowest).
@@ -141,7 +141,7 @@ CREATE INDEX ON transactions (cust_id);
 
 ## 7. Recommendations
 
-1. **Invest in e-Shop.** It does as much business as the three physical channels together. Prioritise app/web UX, delivery and digital marketing.
+1. **Invest in e-Shop.** It is the largest channel at 41% of net revenue, about twice any other. The other three together still bring in 59%, so don't fund it by neglecting them. Prioritise app/web UX, delivery and digital marketing.
 2. **Reduce the 11% return rate,** starting with Bags and Footwear: better size guides, product photos and quality checks. Every 1 pp is about ₹0.5 M.
 3. **Restart growth:** revenue has been flat for 3 years. Run category promotions in Books and Electronics (the top earners) and cross-sell Mobiles accessories.
 4. **Loyalty programme:** very few repeat-heavy customers. Use the RFM segments for targeted offers to "At-risk" and "Loyal" groups.

@@ -47,8 +47,9 @@
 | 5 | Check duplicate keys in dimensions (Group By key → count > 1) | Dimension keys must be unique for 1:* relationships |
 | 6 | Note that **all facts fall in 2014** although `Date` covers 2011–2014 | Filter the report to 2014, or keep the Date table but show 2014 only |
 | 7 | Keep negative `Value`s | Credits and reversals are real accounting entries. Don't delete them |
-| 8 | Rename columns to business-friendly names; hide the ID columns in Report view | Clean field list |
-| 9 | Add a `Month Name` sort-by-`Period` in Date | Months sort Jan → Dec, not alphabetically |
+| 8 | Filter Plan to the **Administrative** cost group and total it | It holds **−$84.0 M** in one element (*Administrative Other*) with no actuals against it. Keep it, but report variance with and without it (section 6) |
+| 9 | Rename columns to business-friendly names; hide the ID columns in Report view | Clean field list |
+| 10 | Add a `Month Name` sort-by-`Period` in Date | Months sort Jan → Dec, not alphabetically |
 
 **Model view.** Create 7 one-to-many, single-direction relationships from each dimension to `Fact`. Mark `Date` as the date table.
 
@@ -62,6 +63,9 @@ Actual          = CALCULATE(SUM(Fact[Value]), Scenario[Scenario] = "Actual")
 Plan            = CALCULATE(SUM(Fact[Value]), Scenario[Scenario] = "Plan")
 Variance        = [Actual] - [Plan]
 Variance %      = DIVIDE([Variance], [Plan])
+Plan (real lines)       = CALCULATE([Plan], Cost_Element[Cost Element Group] <> "Administrative")
+Variance (real lines)   = [Actual] - [Plan (real lines)]
+Variance % (real lines) = DIVIDE([Variance (real lines)], [Plan (real lines)])
 Actual YTD      = TOTALYTD([Actual], 'Date'[Date])
 Plan YTD        = TOTALYTD([Plan], 'Date'[Date])
 LE1             = CALCULATE(SUM(Fact[Value]), Scenario[Scenario] = "LE1")
@@ -70,7 +74,7 @@ LE3 Error %     = DIVIDE([LE3] - [Actual], [Actual])
 Over Plan Flag  = IF([Variance] > 0, "Over", "Under")
 ```
 
-**Page 1 – Executive overview:** KPI cards (Actual, Plan, Variance, Var %); monthly Actual vs Plan line; **waterfall** of variance by IT Area.
+**Page 1 – Executive overview:** KPI cards (Actual, Plan, Variance, Var %); monthly Actual vs Plan line; **waterfall** of variance by IT Area; a second KPI row using the "real lines" measures.
 **Page 2 – Where the money goes:** treemap of Cost Element Group › Sub Group; map by Country; bar by Business Area; decomposition tree (Variance → IT Area → Sub Area → Cost Element).
 **Page 3 – Accountability:** matrix VP › Department with Actual, Plan, Var %, conditional formatting (red = over), Top-N filter.
 **Page 4 – Forecast accuracy:** clustered column of LE1, LE2, LE3, Plan vs Actual; error % per LE.
@@ -89,33 +93,34 @@ Over Plan Flag  = IF([Variance] > 0, "Over", "Under")
 | Relationships work | Slice by IT Area; the total of rows equals the grand total | Equal |
 | No blank dimension members | A visual by each dimension shows no "(Blank)" | No blanks |
 | Time intelligence | `Actual YTD` in December = full-year Actual | Equal |
+| Placeholder isolated | `[Plan (real lines)]` − `[Plan]` | **84.0 M** |
 | Cross-check in Excel | Pivot the CSVs and compare 3 numbers | Match |
 
 **B. Analytical checks**
 - Is the variance concentrated? A Pareto of variance by IT Sub Area shows what % of overspend comes from the top 3 sub-areas.
-- Forecast-accuracy test: compare the absolute error of LE1 vs LE3. The later estimate should be smaller.
+- Forecast-accuracy test: first count how many months of each estimate simply repeat the actuals (LE1: 3, LE3: 6, LE2: 9). Then score only the months it had to predict.
 
 ---
 
 ## 6. Observations (from this data)
 
-1. **IT overspent:** Actual **$858.4 M** vs Plan **$811.0 M**, a variance of **+$47.4 M (+5.8%)**.
-2. **One area causes all of it:** **Infrastructure** spent $249.9 M against $168.9 M planned (**+$81.1 M, +48%**). Every other IT area came in **under** plan: Functional −$24.5 M (−8.4%), BU Support −$6.5 M, Governance −$1.8 M, Enablement −$0.8 M.
-3. **The same story by business area:** Infrastructure +$78.5 M (+44%). R&D (−8.5%), BU (−7.0%) and Office & Admin (−4.9%) were under.
-4. **Year-end spike:** January was **27% under** plan, but **December was +$29.3 M (+45%) over**. A classic "use it or lose it" year-end spend. May (+12.7%), September (+11.3%) and November (+15.1%) were also over.
-5. **By region:** the USA (+$43 M, +6.3%) and Europe (+$7.1 M, +6.8%) were over; Latin America (−13%) and Canada (−13%) were under. Africa & Asia has $0.2 M of actuals with **no plan at all**.
-6. **Forecasting improved:** LE1 was 5.7% below the final actual (as bad as the Plan at −5.5%); **LE2 was within 0.1%** and LE3 within 1.0%. Mid-year re-forecasting worked.
-7. **Accountability:** 25 of the 58 VPs finished over plan. One VP (Jim Wheeler) shows **−$85.9 M actual** against $36.7 M planned: large credits or reallocations that need explaining.
-8. **Data oddities:** the *Administrative* cost group has a −$84 M plan but no actuals, and a few VPs have actuals with no plan. Flag these for finance.
+1. **IT looks overspent, but the plan is distorted:** Actual **$858.4 M** vs Plan **$811.0 M** gives **+$47.5 M (+5.9%)**. That plan includes **−$84.0 M** in one cost element, *Administrative Other*, with no actuals booked against it. It looks like a savings target nobody was assigned (our reading; the data does not say). On real cost lines the plan is $895.0 M and IT finished **$36.6 M under (−4.1%)**.
+2. **Infrastructure is not really 48% over:** as reported it spent $249.9 M against $168.9 M (+$81.1 M, +48%). But $73.0 M of the negative placeholder sits in its plan. Without it the plan is $241.8 M and the overspend is **+$8.1 M (+3.4%)**. Every other IT area is under plan on real lines: Functional −$27.7 M (−9.4%), BU Support −$8.0 M (−3.1%), Enablement −$5.5 M (−11.5%), Governance −$3.6 M (−6.9%).
+3. **The same story by business area:** Infrastructure is +$78.5 M (+44%) as reported but only +$5.5 M (+2.2%) on real lines. All six other business areas are under plan on real lines.
+4. **Year-end spike:** this one is real. December was **+$29.3 M (+45%)** over as reported and still **+$21.8 M (+30%)** over on real lines. It may be "use it or lose it" spending, but one year of data cannot prove a habit. January was 27% under (32% on real lines). May and November were only 2–3% over on real lines, and September was on plan.
+5. **By region:** the USA shows +$43.0 M (+6.3%), but the whole placeholder sits there; on real lines it is **−$41.1 M (−5.4%)**. Europe (+$7.1 M, +6.8%) is over either way. Latin America (−13%) and Canada (−13%) were under. Africa & Asia has $0.2 M of actuals with **no plan at all**.
+6. **Forecasting is weaker than it looks:** LE2 landed within 0.1% of the final actual, but it already contained actuals for **9 of 12 months**. On the 3 months it had to predict, it missed by about **17%** on average (by IT area and month). LE3 contains only 6 months of actuals and LE1 only 3. All three estimates, and the plan, missed the December spike.
+7. **Accountability:** 30 of the 58 VPs finished more than $50k over plan, and 5 of those 30 have no plan at all. One VP (Jim Wheeler) shows **−$85.9 M actual** against $36.7 M planned. This is an internal transfer: $125.3 M left that cost centre as *Adjustments* and landed with Sara Berg ($105.4 M), Brian Jinx ($17.7 M) and Clark Kent ($2.1 M). It **nets to zero**, so don't rank these four VPs by variance until it is reversed out.
+8. **Data oddities:** 8 VPs have actuals with no plan, and LE1 (−$75.2 M), LE3 (−$17.5 M) and LE2 (−$4.8 M) carry the same *Administrative* placeholder as the plan. Flag these for finance.
 
 ## 7. Recommendations
 
-1. **Run an Infrastructure spend review:** find which sub-areas and cost elements drove the +48%, and either re-baseline the plan (if growth was intended) or add approval gates.
-2. **Stop the December rush:** quarterly budget release and approval for spend over a threshold in Q4.
-3. **Make LE2 the official forecast checkpoint.** It was within 0.1% of the outcome.
+1. **Find the owner of the −$84.0 M placeholder,** or take it out of the plan. Do this before asking Infrastructure to cut anything, and show the CFO both variances with the bridge between them.
+2. **Investigate the December spike** first. If it is budget-flushing, use quarterly budget release and approval for spend over a threshold in Q4.
+3. **Score forecasts only on the months they had to predict.** LE2's 0.1% is mostly hindsight, so it is not evidence that re-forecasting worked.
 4. **Fix planning gaps:** every cost centre with actuals (Africa & Asia, VPs with no plan) must have a plan line.
-5. **Reconcile the large credits** (the −$85.9 M VP line, the Administrative plan) with finance before the report goes to the CFO.
-6. **Reinvest under-spend:** the Functional (−$24.5 M) and BU Support (−$6.5 M) IT areas under-spent by ~$31 M, which could fund part of the Infrastructure need without raising the total.
+5. **Net out internal transfers** (the $125.3 M of Adjustments) before publishing any VP ranking.
+6. **Ask why Functional under-spent** by $27.7 M on real lines: a genuine saving, or delayed projects? If it is a saving, it covers Infrastructure's real $8.1 M overspend more than three times.
 
 ## 8. Deliverables
 

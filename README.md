@@ -22,9 +22,9 @@ Every number in the Observations and Testing sections was computed from the file
 | # | Project | Module | Dataset | Size | Data notes |
 |---|---|---|---|---|---|
 | 01 | [National Air Quality](01_National_Air_Quality/) | Excel | Air Quality in India, 2015–16 (CPCB/Kaggle) | 6.3k city-days, 10 cities (+ hourly) | 8–73% missing per pollutant; Mumbai has no AQI; 109 AQI > 500, half from an Ahmedabad CO sensor error |
-| 02 | [US Healthcare](02_US_Healthcare/) | Excel | Healthcare Dataset (Kaggle) | 55.5k admissions | **Synthetic**; 534 duplicates; 108 negative bills |
+| 02 | [US Healthcare](02_US_Healthcare/) | Excel | Healthcare Dataset (Kaggle) | 55.5k admissions | **Synthetic**; 5,500 duplicates (534 exact, 4,966 differ only in age); 108 negative bills |
 | 03 | [India CPI Inflation](03_India_CPI_Inflation/) | Excel | MoSPI CPI via IndiaInflation.com | 2013–Aug 2026 national; 2025+ state/category/item | **Base 2024 = 100**; first line is a comment |
-| 04 | [IT Department Dashboard](04_IT_Department_Dashboard/) | Power BI | Microsoft IT Spend sample (obviEnce) | 166k fact rows, 7 dims | Exported from the hidden Power Pivot model; filter by Scenario |
+| 04 | [IT Department Dashboard](04_IT_Department_Dashboard/) | Power BI | Microsoft IT Spend sample (obviEnce) | 166k fact rows, 7 dims | Exported from the hidden Power Pivot model; filter by Scenario; plan hides a −$84 M placeholder |
 | 05 | [E-commerce Orders](05_Ecommerce_Orders_PowerBI/) | Power BI | Olist (uses data in 07) | 100k orders | Stand-in for the Bangalore mobile-accessories file |
 | 06 | [Retail Store](06_Retail_Store_SQL/) | SQL | Retail Shop Case Study (3 tables) | 23k transactions | Mixed date formats; returns = negative rows; 2-column join |
 | 07 | [E-commerce Business](07_Ecommerce_Business_SQL/) | SQL | Olist Brazilian E-commerce (9 tables) | 100k orders | `customer_unique_id` ≠ `customer_id`; fan-out joins |
@@ -66,7 +66,7 @@ Do them in module order. Each one reuses skills from the one before:
 1. **Frame the questions.** Write 6–10 business questions before touching the data.
 2. **Read `DATA_PROFILE.md`.** Know the grain (what one row is), keys, data types and missing %.
 3. **Audit.** Look for duplicates, impossible values, mixed formats and how the tables join (check for row fan-out).
-4. **Clean and document every decision**, e.g. "dropped 534 duplicates", "capped AQI at 500".
+4. **Clean and document every decision**, e.g. "dropped 5,500 duplicates", "capped AQI at 500".
 5. **Feature engineering:** dates → year/month/quarter, bands, ratios, flags.
 6. **Analyse.** Answer each question with a number and a chart.
 7. **Present.** Build a dashboard or notebook with a clear story, not a chart dump.
